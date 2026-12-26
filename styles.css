@@ -18,9 +18,11 @@
   --danger: #ff453a;
   --toast-bg: rgba(44, 44, 46, 0.94);
 
-  --gap: clamp(10px, 3vw, 14px);
+  --gap: clamp(8px, 2.4vw, 13px);
   --pad-x: clamp(14px, 4.5vw, 22px);
-  --key-size: clamp(62px, calc((min(100vw, 430px) - (var(--pad-x) * 2) - (var(--gap) * 3)) / 4), 88px);
+  --key-w: calc((min(100vw, 430px) - (var(--pad-x) * 2) - (var(--gap) * 3)) / 4);
+  --key-h: calc((100dvh - 232px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--gap) * 4)) / 5);
+  --key-size: clamp(46px, min(var(--key-w), var(--key-h)), 84px);
 }
 
 *,
@@ -75,15 +77,17 @@ body {
   position: relative;
   width: 100%;
   max-width: 430px;
+  height: 100%;
   height: 100dvh;
+  max-height: 100%;
   background: var(--bg);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   padding:
-    max(12px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-top))
     var(--pad-x)
-    max(18px, env(safe-area-inset-bottom));
+    max(20px, calc(env(safe-area-inset-bottom) + 10px));
   overflow: hidden;
 }
 
@@ -104,10 +108,11 @@ body {
 .top-bar {
   position: relative;
   z-index: 2;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 4px;
+  padding-top: 2px;
   min-height: 44px;
 }
 
@@ -186,14 +191,15 @@ body {
 /* Display area */
 .display-zone {
   position: relative;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 98px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 4px;
-  padding: 18px 6px 14px;
-  min-height: 126px;
+  gap: 2px;
+  padding: 10px 6px 12px;
   touch-action: none;
+  overflow: hidden;
 }
 
 .expression-row {
@@ -304,6 +310,7 @@ body {
 
 /* Keypad grid */
 .keypad {
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(4, var(--key-size));
   gap: var(--gap);
@@ -735,15 +742,14 @@ body {
   font-size: 14px;
 }
 
-/* Short Android screens / landscape safety */
-@media (max-height: 620px) {
-  :root {
-    --gap: 8px;
-    --key-size: clamp(50px, 11.2dvh, 72px);
-  }
+/* Short Android screens / Chrome bars safety */
+@media (max-height: 640px) {
   .display-zone {
-    min-height: 92px;
-    padding: 8px 6px 8px;
+    min-height: 88px;
+    padding: 4px 6px 8px;
+  }
+  .expression-display {
+    font-size: 18px;
   }
 }
 
