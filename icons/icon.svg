@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="115" fill="#121214"/>
+  <rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="#303034" stroke-width="4"/>
+  <!-- Top left: + (light gray) -->
+  <circle cx="148" cy="148" r="88" fill="#a5a5a5"/>
+  <path d="M108 148h80M148 108v80" stroke="#121214" stroke-width="20" stroke-linecap="round"/>
+  <!-- Top right: - (dark gray) -->
+  <circle cx="364" cy="148" r="88" fill="#333333"/>
+  <path d="M324 148h80" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <!-- Bottom left: × (dark gray) -->
+  <circle cx="148" cy="364" r="88" fill="#333333"/>
+  <path d="M118 334l60 60M178 334l-60 60" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <!-- Bottom right: = (iOS orange) -->
+  <circle cx="364" cy="364" r="88" fill="#ff9f0a"/>
+  <path d="M324 344h80M324 384h80" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+</svg>
