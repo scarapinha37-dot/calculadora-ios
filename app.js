@@ -87,15 +87,17 @@
   // --- Haptics & Toast ---
   function haptic(kind = 'digit') {
     if (!hapticEnabled || typeof navigator.vibrate !== 'function') return;
-    try {
-      if (kind === 'digit') navigator.vibrate(8);
-      else if (kind === 'op' || kind === 'equals') navigator.vibrate(14);
-      else if (kind === 'clear') navigator.vibrate(18);
-      else if (kind === 'error') navigator.vibrate([16, 36, 16]);
-      else navigator.vibrate(10);
-    } catch {
-      // ignore blocked vibration API
-    }
+    setTimeout(() => {
+      try {
+        if (kind === 'digit') navigator.vibrate(8);
+        else if (kind === 'op' || kind === 'equals') navigator.vibrate(14);
+        else if (kind === 'clear') navigator.vibrate(18);
+        else if (kind === 'error') navigator.vibrate([16, 36, 16]);
+        else navigator.vibrate(10);
+      } catch {
+        // ignore blocked vibration API
+      }
+    }, 0);
   }
 
   function showToast(msg) {
@@ -705,9 +707,13 @@
     expressionDisplay.textContent = exprText;
     adjustDisplayFontSize(displayText);
 
-    // Keep rightmost digits visible
-    resultScroll.scrollLeft = resultScroll.scrollWidth;
-    expressionDisplay.scrollLeft = expressionDisplay.scrollWidth;
+    // Keep rightmost digits visible without forcing layout on short inputs
+    if (displayText.length > 10) {
+      resultScroll.scrollLeft = resultScroll.scrollWidth;
+    }
+    if (exprText.length > 14) {
+      expressionDisplay.scrollLeft = expressionDisplay.scrollWidth;
+    }
 
     // AC vs C label
     const showAC = isError || justEvaluated || !tokens.length || (tokens.length === 1 && tokens[0] === '0');
@@ -731,36 +737,7 @@
     btnHaptic.querySelector('.haptic-off-icon').hidden = hapticEnabled;
   }
 
-  // --- Event wiring ---
-  document.querySelector('.keypad').addEventListener('pointerdown', (e) => {
-    const btn = e.target.closest('.key');
-    if (!btn) return;
-    btn.classList.add('is-pressed');
-    const clearPressed = () => btn.classList.remove('is-pressed');
-    btn.addEventListener('pointerup', clearPressed, { once: true });
-    btn.addEventListener('pointercancel', clearPressed, { once: true });
-    btn.addEventListener('pointerleave', clearPressed, { once: true });
-  });
-
-  // Long-press on C triggers full AC
-  btnClear.addEventListener('pointerdown', () => {
-    clearLongPressed = false;
-    clearTimeout(clearHoldTimer);
-    if (btnClear.textContent === 'C') {
-      clearHoldTimer = setTimeout(() => {
-        clearLongPressed = true;
-        handleAllClear();
-        showToast('Tudo limpo');
-      }, 480);
-    }
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
-    btnClear.addEventListener(evt, () => clearTimeout(clearHoldTimer));
-  });
-
-  document.querySelector('.keypad').addEventListener('click', (e) => {
-    const btn = e.target.closest('.key');
-    if (!btn) return;
+  function dispatchKeyAction(btn) {
     if (btn.dataset.digit !== undefined) inputDigit(btn.dataset.digit);
     else if (btn.dataset.op) inputOperator(btn.dataset.op);
     else if (btn.dataset.action === 'decimal') inputDecimal();
@@ -768,9 +745,59 @@
     else if (btn.dataset.action === 'sign') toggleSign();
     else if (btn.dataset.action === 'percent') applyPercent();
     else if (btn.dataset.action === 'equals') handleEquals();
+  }
+
+  // --- Event wiring (instant response on pointerdown, zero click delay) ---
+  const keypadEl = document.querySelector('.keypad');
+  keypadEl.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.key');
+    if (!btn) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    btn.classList.add('is-pressed');
+    const clearPressed = () => btn.classList.remove('is-pressed');
+    btn.addEventListener('pointerup', clearPressed, { once: true });
+    btn.addEventListener('pointercancel', clearPressed, { once: true });
+    btn.addEventListener('pointerleave', clearPressed, { once: true });
+
+    if (btn.dataset.action === 'clear') {
+      clearLongPressed = false;
+      clearTimeout(clearHoldTimer);
+      const wasClearEntry = btnClear.textContent === 'C';
+      handleClear();
+      if (wasClearEntry) {
+        clearHoldTimer = setTimeout(() => {
+          clearLongPressed = true;
+          handleAllClear();
+          showToast('Tudo limpo');
+        }, 480);
+      }
+      return;
+    }
+
+    dispatchKeyAction(btn);
   });
 
-  btnBackspace.addEventListener('click', handleBackspace);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
+    btnClear.addEventListener(evt, () => clearTimeout(clearHoldTimer));
+  });
+
+  // Keyboard / screen-reader activation fallback (ignores pointer clicks already handled on pointerdown)
+  keypadEl.addEventListener('click', (e) => {
+    if (e.detail !== 0) return;
+    const btn = e.target.closest('.key');
+    if (!btn) return;
+    dispatchKeyAction(btn);
+  });
+
+  btnBackspace.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    handleBackspace();
+  });
+  btnBackspace.addEventListener('click', (e) => {
+    if (e.detail === 0) handleBackspace();
+  });
 
   btnHaptic.addEventListener('click', () => {
     hapticEnabled = !hapticEnabled;

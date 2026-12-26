@@ -280,7 +280,6 @@ body {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   padding-right: 2px;
-  transition: font-size 90ms ease-out;
 }
 
 .main-display.is-swipe-right {
@@ -316,6 +315,7 @@ body {
   gap: var(--gap);
   justify-content: center;
   padding-top: 4px;
+  touch-action: none;
 }
 
 .key {
@@ -333,7 +333,7 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   position: relative;
   transition:
     background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
