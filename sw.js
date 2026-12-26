@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calc-ios-v1';
+const CACHE_NAME = 'calc-ios-v2';
 const ASSETS = [
   './',
   './index.html',

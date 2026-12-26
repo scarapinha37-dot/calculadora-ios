@@ -826,30 +826,58 @@
   sheetHandle.addEventListener('pointerup', endSheetDrag);
   sheetHandle.addEventListener('pointercancel', endSheetDrag);
 
-  // Swipe left/right on display to delete digit (classic iPhone gesture)
+  // Swipe left-to-right or right-to-left on the entire display area to delete a digit (iOS gesture)
+  let swipePointerId = null;
   let swipeStartX = null;
   let swipeStartY = null;
+  let swipeTriggered = false;
   let didSwipe = false;
+
+  function triggerSwipeDelete(direction) {
+    if (isError || justEvaluated || !tokens.length) return;
+    handleBackspace();
+    mainDisplay.classList.remove('is-swipe-right', 'is-swipe-left');
+    void mainDisplay.offsetWidth;
+    mainDisplay.classList.add(direction > 0 ? 'is-swipe-right' : 'is-swipe-left');
+    setTimeout(() => {
+      mainDisplay.classList.remove('is-swipe-right', 'is-swipe-left');
+    }, 180);
+  }
+
   displayZone.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
+    swipePointerId = e.pointerId;
     swipeStartX = e.clientX;
     swipeStartY = e.clientY;
+    swipeTriggered = false;
     didSwipe = false;
   });
-  displayZone.addEventListener('pointerup', (e) => {
-    if (swipeStartX === null) return;
+
+  displayZone.addEventListener('pointermove', (e) => {
+    if (swipePointerId !== e.pointerId || swipeStartX === null || swipeTriggered) return;
     const dx = e.clientX - swipeStartX;
     const dy = e.clientY - swipeStartY;
-    swipeStartX = null;
-    swipeStartY = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      swipeTriggered = true;
       didSwipe = true;
-      handleBackspace();
-      setTimeout(() => {
-        didSwipe = false;
-      }, 250);
+      triggerSwipeDelete(dx);
     }
   });
+
+  const endDisplaySwipe = (e) => {
+    if (swipePointerId !== null && e.pointerId !== swipePointerId) return;
+    swipePointerId = null;
+    swipeStartX = null;
+    swipeStartY = null;
+    swipeTriggered = false;
+    if (didSwipe) {
+      setTimeout(() => {
+        didSwipe = false;
+      }, 280);
+    }
+  };
+  displayZone.addEventListener('pointerup', endDisplaySwipe);
+  displayZone.addEventListener('pointercancel', endDisplaySwipe);
 
   // Tap result to copy
   resultScroll.addEventListener('click', async () => {
